@@ -55,7 +55,7 @@ Thumbs.db
 .env.production.local
 
 # Large dataset files (keep structure but not massive audio files)
-data/
+data/UrbanSound8K/
 
 # Temporary files
 *.tmp
