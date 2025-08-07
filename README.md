@@ -62,6 +62,31 @@ ANC_Headset_Project/
 └── .gitignore                    # Git ignore rules
 ```
 
+### Dataset Download
+
+**Important**: Due to the large size of audio files, the UrbanSound8K dataset is not included in the repository.
+
+To prepare the dataset:
+
+1. **Download Dataset**
+
+```bash
+python src/utils/dataset_download.py
+```
+
+This script will:
+
+- Download the UrbanSound8K dataset
+- Extract audio files
+- Verify dataset integrity
+
+**Note**:
+
+- Requires stable internet connection
+- Total download size is approximately 2.5 GB
+- Ensure you have sufficient disk space
+- Dataset will be stored in `data/UrbanSound8K/`
+
 ## 🚀 Quick Start
 
 ### Prerequisites
