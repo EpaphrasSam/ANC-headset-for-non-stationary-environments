@@ -5,30 +5,12 @@ import zipfile
 import tarfile
 
 def format_size(bytes):
-    """
-    Convert bytes to human-readable format
-    
-    Args:
-        bytes (int): Size in bytes
-    
-    Returns:
-        str: Formatted file size
-    """
     for unit in ['B', 'KB', 'MB', 'GB', 'TB']:
         if bytes < 1024.0:
             return f"{bytes:.2f} {unit}"
         bytes /= 1024.0
 
 def get_remote_file_size(url):
-    """
-    Get the size of a remote file
-    
-    Args:
-        url (str): URL of the file
-    
-    Returns:
-        int: File size in bytes, or -1 if size cannot be determined
-    """
     try:
         # Send HEAD request to get file size
         request = urllib.request.Request(url, method='HEAD')
@@ -40,9 +22,6 @@ def get_remote_file_size(url):
         return -1
 
 class DownloadProgressBar:
-    """
-    Progress bar for file downloads with size tracking
-    """
     def __init__(self, filename, url):
         self.filename = filename
         self.url = url
@@ -52,28 +31,13 @@ class DownloadProgressBar:
         self.last_downloaded = 0
 
     def __call__(self, block_count, block_size, total_size):
-        """
-        Display download progress
-        
-        Args:
-            block_count (int): Number of blocks downloaded
-            block_size (int): Size of each block
-            total_size (int): Total file size
-        """
         import time
 
-        # Use provided total_size if available and positive
         if total_size > 0:
             self.total_size = total_size
-
-        # Initialize start time on first call
         if self.start_time is None:
             self.start_time = time.time()
-
-        # Calculate download progress
         downloaded = block_count * block_size
-        
-        # Compute download speed
         current_time = time.time()
         time_elapsed = current_time - self.start_time
         
@@ -83,7 +47,6 @@ class DownloadProgressBar:
         else:
             speed_str = "N/A"
 
-        # Calculate percentage
         if self.total_size > 0:
             percent = min(int(downloaded * 100 / self.total_size), 100)
         else:
@@ -91,13 +54,10 @@ class DownloadProgressBar:
 
         # Print progress if changed
         if percent > self.last_percent:
-            # Format sizes
             downloaded_size = format_size(downloaded)
             total_size_str = (format_size(self.total_size) 
                               if self.total_size > 0 
                               else "Unknown size")
-            
-            # Print progress
             print(f"Downloading {self.filename}")
             print(f"Progress: {percent}%")
             print(f"Downloaded: {downloaded_size} / {total_size_str}")
@@ -109,25 +69,15 @@ class DownloadProgressBar:
             self.last_downloaded = downloaded
 
 class NoiseDatasetDownloader:
-    """
-    Utility class to download noise datasets from various sources
-    """
     def __init__(self, data_dir='data/raw'):
-        """
-        Initialize noise dataset downloader
-        
-        Args:
-            data_dir (str): Directory to save datasets
-        """
+    # Initialize noise dataset downloader
         self.data_dir = data_dir
         os.makedirs(data_dir, exist_ok=True)
         
-        # Configure logging
         logging.basicConfig(level=logging.INFO, 
                             format='%(asctime)s - %(levelname)s: %(message)s')
         self.logger = logging.getLogger(__name__)
         
-        # Updated dataset sources with alternative URLs
         self.datasets = {
             'UrbanSound8K': {
                 'urls': [
@@ -145,49 +95,31 @@ class NoiseDatasetDownloader:
         }
 
     def download_dataset(self, dataset_name):
-        """
-        Download a specific noise dataset
-        
-        Args:
-            dataset_name (str): Name of the dataset to download
-        
-        Returns:
-            str: Path to downloaded dataset
-        """
         if dataset_name not in self.datasets:
             raise ValueError(f"Dataset {dataset_name} not available")
         
         dataset = self.datasets[dataset_name]
         download_path = os.path.join(self.data_dir, dataset['filename'])
         
-        # Try multiple URLs
         for url in dataset['urls']:
             try:
                 self.logger.info(f"Attempting to download {dataset_name} from {url}")
-                
-                # Skip progress tracking for small files
                 if dataset_name == 'AudioSet':
                     urllib.request.urlretrieve(url, download_path)
                 else:
-                    # Use custom progress tracking
                     urllib.request.urlretrieve(
                         url, 
                         download_path, 
                         DownloadProgressBar(dataset['filename'], url)
                     )
-                
-                # If download successful, break the loop
                 break
             
             except Exception as e:
                 self.logger.warning(f"Failed to download from {url}: {e}")
-                # Continue to next URL if available
                 continue
         else:
-            # If all URLs fail
             raise RuntimeError(f"Could not download {dataset_name} from any source")
         
-        # Extract dataset if not a CSV
         if not download_path.endswith('.csv'):
             self._extract_dataset(download_path)
         
@@ -195,27 +127,15 @@ class NoiseDatasetDownloader:
         return download_path
 
     def _extract_dataset(self, file_path):
-        """
-        Extract downloaded dataset
-        
-        Args:
-            file_path (str): Path to downloaded file
-        """
         try:
-            # Print extraction information
             print(f"Extracting {os.path.basename(file_path)}...")
-            
-            # Determine extraction method based on file extension
             if file_path.endswith('.zip'):
                 with zipfile.ZipFile(file_path, 'r') as zip_ref:
                     zip_ref.extractall(self.data_dir)
             elif file_path.endswith('.tar.gz'):
                 with tarfile.open(file_path, 'r:gz') as tar_ref:
                     tar_ref.extractall(self.data_dir)
-            
-            # Optional: Remove compressed file after extraction
             os.remove(file_path)
-            
             self.logger.info(f"Extracted {file_path}")
         
         except Exception as e:
@@ -223,9 +143,6 @@ class NoiseDatasetDownloader:
             raise
 
 def main():
-    """
-    Main function to download noise datasets
-    """
     downloader = NoiseDatasetDownloader(data_dir='data/raw')
     
     # List of datasets to download

@@ -1,7 +1,3 @@
-"""
-Data generation tools for ANC testing
-"""
-
 from .noise_extractor import NoiseExtractor
 from .speech_generator import generate_speech
 

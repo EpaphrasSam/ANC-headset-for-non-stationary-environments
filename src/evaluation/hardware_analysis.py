@@ -1,33 +1,16 @@
-"""
-Hardware implementation analysis for DSP mapping
-"""
-
 import numpy as np
 
 
 def estimate_computational_complexity(filter_length, sample_rate, block_size):
-    """
-    Estimate computational requirements for DSP implementation
-    
-    Args:
-        filter_length (int): Length of adaptive filter
-        sample_rate (int): Audio sampling rate
-        block_size (int): Processing block size
-    
-    Returns:
-        dict: Computational complexity analysis
-    """
-    # FxLMS operations per sample
-    macs_per_sample = filter_length * 3  # Filter output + weight update + filtered reference
+    macs_per_sample = filter_length * 3
     mips_required = (macs_per_sample * sample_rate) / 1e6
     
-    # Memory requirements (24-bit fixed point)
     memory_usage = {
-        'weights_bytes': filter_length * 3,  # 24-bit = 3 bytes per coefficient
+    'weights_bytes': filter_length * 3,
         'reference_buffer_bytes': filter_length * 3,
         'filtered_ref_buffer_bytes': filter_length * 3,
-        'secondary_path_bytes': 96 * 3,  # Secondary path model
-        'working_memory_bytes': block_size * 4 * 3,  # Temporary buffers
+    'secondary_path_bytes': 96 * 3,
+    'working_memory_bytes': block_size * 4 * 3,
     }
     
     total_memory_bytes = sum(memory_usage.values())
@@ -44,12 +27,6 @@ def estimate_computational_complexity(filter_length, sample_rate, block_size):
 
 
 def analyze_fixed_point_requirements():
-    """
-    Analyze fixed-point format requirements for 24-bit DSP
-    
-    Returns:
-        dict: Fixed-point analysis
-    """
     analysis = {
         'number_format': 'Q15.8',
         'total_bits': 24,
@@ -73,21 +50,13 @@ def analyze_fixed_point_requirements():
 
 
 def compare_algorithms_complexity():
-    """
-    Compare computational complexity: FxLMS vs RLS
+    filter_length = 384
     
-    Returns:
-        dict: Algorithm comparison
-    """
-    filter_length = 384  # Current system
+    fxlms_macs = filter_length * 3
+    fxlms_memory = filter_length * 3 * 3
     
-    # FxLMS complexity
-    fxlms_macs = filter_length * 3  # Filter + update + filtered reference
-    fxlms_memory = filter_length * 3 * 3  # 3 buffers, 3 bytes each
-    
-    # RLS complexity
-    rls_macs = filter_length**2 + filter_length  # Matrix operations dominant
-    rls_memory = filter_length**2 * 3  # Correlation matrix
+    rls_macs = filter_length**2 + filter_length
+    rls_memory = filter_length**2 * 3
     
     comparison = {
         'FxLMS': {
@@ -117,15 +86,9 @@ def compare_algorithms_complexity():
 
 
 def generate_hardware_implementation_guide():
-    """
-    Generate detailed hardware implementation guidelines
-    
-    Returns:
-        dict: Implementation guide
-    """
     guide = {
         'dsp_requirements': {
-            'minimum_mips': 30,  # With safety margin
+            'minimum_mips': 30,
             'memory_minimum': '5KB',
             'memory_recommended': '10KB',
             'fixed_point_support': 'Required: 24-bit arithmetic',
@@ -168,14 +131,10 @@ def generate_hardware_implementation_guide():
 
 
 def print_hardware_analysis_report():
-    """
-    Print comprehensive hardware analysis report
-    """
     print("\n" + "="*80)
     print("              HARDWARE IMPLEMENTATION ANALYSIS")
     print("="*80)
     
-    # Computational complexity
     complexity = estimate_computational_complexity(384, 22050, 64)
     print(f"\n📊 COMPUTATIONAL REQUIREMENTS:")
     print(f"Filter Length: {complexity['filter_length']} taps")
@@ -183,21 +142,18 @@ def print_hardware_analysis_report():
     print(f"Memory Usage: {complexity['memory_usage']['total_kb']:.2f} KB")
     print(f"Within 128KB Limit: {'✅ YES' if complexity['within_128kb_limit'] else '❌ NO'}")
     
-    # Fixed-point analysis
     fixed_point = analyze_fixed_point_requirements()
     print(f"\n🔧 FIXED-POINT FORMAT:")
     print(f"Format: {fixed_point['number_format']}")
     print(f"Range: {fixed_point['range']['min_value']} to {fixed_point['range']['max_value']}")
     print(f"Resolution: {fixed_point['range']['resolution']:.6f}")
     
-    # Algorithm comparison
     comparison = compare_algorithms_complexity()
     print(f"\n⚖️  ALGORITHM COMPARISON:")
     print(f"FxLMS: {comparison['FxLMS']['macs_per_sample']} MACs/sample, {comparison['FxLMS']['memory_bytes']} bytes")
     print(f"RLS: {comparison['RLS']['macs_per_sample']} MACs/sample, {comparison['RLS']['memory_bytes']} bytes")
     print(f"Recommendation: {comparison['recommendation']}")
     
-    # Implementation guide
     guide = generate_hardware_implementation_guide()
     print(f"\n🎯 DSP REQUIREMENTS:")
     print(f"Minimum MIPS: {guide['dsp_requirements']['minimum_mips']}")

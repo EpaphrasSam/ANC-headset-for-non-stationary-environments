@@ -1,7 +1,3 @@
-"""
-Evaluation and analysis tools for ANC system
-"""
-
 from .performance_metrics import (
     measure_noise_reduction,
     compute_cepstral_distance,
